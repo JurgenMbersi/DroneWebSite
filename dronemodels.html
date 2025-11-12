@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS - Virtual Showroom</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00f3ff;
+            --secondary: #7b00ff;
+            --accent: #ff00c8;
+            --dark: #0a0a1a;
+            --darker: #050510;
+            --text: #ffffff;
+            --text-secondary: #a0a0c0;
+            --card-bg: rgba(16, 16, 32, 0.8);
+            --glow: 0 0 20px rgba(0, 243, 255, 0.5);
+        }
+
+        body {
+            background: var(--darker);
+            color: var(--text);
+            font-family: 'Arial', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* === ENHANCED BACKGROUND === */
+        .cosmic-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 20% 30%, #0f0f2a 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, #1a1a3a 0%, transparent 50%),
+                linear-gradient(45deg, #050510 0%, #0a0a1a 100%);
+            z-index: -2;
+        }
+
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            background: var(--primary);
+            border-radius: 50%;
+            opacity: 0.1;
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+            }
+
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+            }
+        }
+
+        /* === NAVIGATION === */
+        .nav-main {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(10, 10, 26, 0.95);
+            backdrop-filter: blur(15px);
+            padding: 1rem 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0, 243, 255, 0.2);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .nav-logo {
+            font-size: 2rem;
+            font-weight: 900;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 3rem;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--primary);
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* === VIRTUAL SHOWROOM === */
+        .showroom-container {
+            margin-top: 80px;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .showroom-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .showroom-title {
+            font-size: 4rem;
+            font-weight: 900;
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+            animation: titleGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes titleGlow {
+
+            0%,
+            100% {
+                filter: drop-shadow(0 0 20px rgba(0, 243, 255, 0.3));
+            }
+
+            50% {
+                filter: drop-shadow(0 0 30px rgba(123, 0, 255, 0.3));
+            }
+        }
+
+        .showroom-subtitle {
+            font-size: 1.3rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* === DRONE GALLERY === */
+        .drone-gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .drone-card {
+            background: var(--card-bg);
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .drone-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 243, 255, 0.1), transparent);
+            transition: left 0.6s;
+        }
+
+        .drone-card:hover::before {
+            left: 100%;
+        }
+
+        .drone-card:hover {
+            transform: translateY(-15px);
+            border-color: var(--primary);
+            box-shadow: var(--glow);
+        }
+
+        .drone-model {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+        }
+
+        .drone-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(45deg, var(--dark), var(--darker));
+            border-radius: 15px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .drone-visual {
+            width: 150px;
+            height: 100px;
+            background: rgba(0, 243, 255, 0.1);
+            border: 2px solid var(--primary);
+            border-radius: 10px;
+            position: relative;
+            animation: droneHover 3s ease-in-out infinite;
+        }
+
+        @keyframes droneHover {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .propeller {
+            position: absolute;
+            width: 40px;
+            height: 8px;
+            background: #333;
+            border: 1px solid var(--primary);
+        }
+
+        .propeller-1 {
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .propeller-2 {
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .propeller-3 {
+            top: 50%;
+            left: -25px;
+            transform: translateY(-50%) rotate(90deg);
+        }
+
+        .propeller-4 {
+            top: 50%;
+            right: -25px;
+            transform: translateY(-50%) rotate(90deg);
+        }
+
+        .drone-specs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .spec-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .spec-value {
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .spec-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .drone-actions {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--dark);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary);
+            box-shadow: 0 0 25px rgba(123, 0, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0, 243, 255, 0.1);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+        }
+
+        /* === 3D VIEWER MODAL === */
+        .viewer-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 5, 16, 0.95);
+            backdrop-filter: blur(20px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .viewer-content {
+            background: var(--card-bg);
+            border: 2px solid var(--primary);
+            border-radius: 20px;
+            padding: 2rem;
+            max-width: 900px;
+            width: 90%;
+            position: relative;
+            box-shadow: var(--glow);
+        }
+
+        .close-viewer {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: var(--primary);
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .close-viewer:hover {
+            transform: scale(1.2);
+            color: var(--accent);
+        }
+
+        /* === AR BUTTON === */
+        .ar-button {
+            background: linear-gradient(45deg, var(--primary), var(--secondary));
+            color: var(--dark);
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 2rem auto;
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.4);
+        }
+
+        .ar-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 40px rgba(123, 0, 255, 0.6);
+        }
+
+        /* === COMPARISON TABLE === */
+        .comparison-section {
+            max-width: 1400px;
+            margin: 4rem auto;
+            padding: 2rem;
+        }
+
+        .comparison-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            color: var(--primary);
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card-bg);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 1.5rem;
+            text-align: center;
+            border-bottom: 1px solid rgba(0, 243, 255, 0.1);
+        }
+
+        .comparison-table th {
+            background: rgba(0, 243, 255, 0.1);
+            color: var(--primary);
+            font-weight: 900;
+        }
+
+        .comparison-table tr:hover {
+            background: rgba(0, 243, 255, 0.05);
+        }
+
+        /* === RESPONSIVE DESIGN === */
+        @media (max-width: 768px) {
+            .showroom-title {
+                font-size: 2.5rem;
+            }
+
+            .drone-gallery {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .drone-specs {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Background -->
+    <div class="cosmic-bg"></div>
+    <div class="floating-particles" id="particles"></div>
+
+    <!-- Navigation -->
+    <nav class="nav-main">
+        <div class="nav-container">
+            <div class="nav-logo">NEXUS</div>
+            <div class="nav-links">
+                <a href="#" class="nav-link">Home</a>
+                <a href="#" class="nav-link">Showroom</a>
+                <a href="#" class="nav-link">Technology</a>
+                <a href="#" class="nav-link">Support</a>
+                <a href="#" class="nav-link">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Virtual Showroom -->
+    <div class="showroom-container">
+        <div class="showroom-header">
+            <h1 class="showroom-title">VIRTUAL SHOWROOM</h1>
+            <p class="showroom-subtitle">Explore our cutting-edge drone fleet with immersive 3D viewers and augmented
+                reality experiences</p>
+        </div>
+
+        <!-- Drone Gallery -->
+        <div class="drone-gallery">
+            <!-- NEXUS X1 -->
+            <div class="drone-card" data-model="x1">
+                <h3 class="drone-model">NEXUS X1</h3>
+                <div class="drone-image">
+                    <div class="drone-visual">
+                        <div class="propeller propeller-1"></div>
+                        <div class="propeller propeller-2"></div>
+                        <div class="propeller propeller-3"></div>
+                        <div class="propeller propeller-4"></div>
+                    </div>
+                </div>
+                <div class="drone-specs">
+                    <div class="spec-item">
+                        <div class="spec-value">120 mph</div>
+                        <div class="spec-label">Max Speed</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-value">45 min</div>
+                        <div class="spec-label">Flight Time</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-value">8K</div>
+                        <div class="spec-label">Camera</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-value">15 km</div>
+                        <div class="spec-label">Range</div>
+                    </div>
+                </div>
+                <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Professional aerial photography drone
+                    with cinematic capabilities</p>
+                <div class="drone-actions">
+                    <button class="btn btn-primary" onclick="openViewer('x1')">3D VIEW</button>
+                    <button class="btn btn-secondary" onclick="openAR('x1')">AR VIEW</button>
+                </div>
+            </div>
+
+            <!-- NEXUS RACER -->
+            <div class="drone-card" data-model="racer">
+                <h3 class="drone-model">NEXUS RACER</h3>
+                <div class="drone-image">
+                    <div class="drone-visual"
+                        style="background: rgba(123, 0, 255, 0.1); border-color: var(--secondary);">
+                        <div class="propeller propeller-1" style="border-color: var(--secondary);"></div>
+                        <div class="propeller propeller-2" style="border-color: var(--secondary);"></div>
+                        <div class="propeller propeller-3" style="border-color: var(--secondary);"></div>
+                        <div class="propeller propeller-4" style="border-color: var(--secondary);"></div>
+                    </div>
+                </div>
+                <div class="drone-specs">
+                    <div class="spec-item">
+                        <div class="spec-value">150 mph</div>
+                        <div class="spec-label">Max Speed</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-value">25 min</div>
+                        <div class="spec-label">Flight Time</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-value">240 fps</div>
+                        <div class="spec-label">FPV Camera</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-value">5 ms</div>
+                        <div class="spec-label">Latency</div>
+                    </div>
+                </div>
+                <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">High-speed racing drone with immersive
+                    FPV experience</p>
+                <div class="drone-actions">
+                    <button class="btn btn-primary" onclick="openViewer('racer')">3D VIEW</button>
+                    <button class="btn btn-secondary" onclick="openAR('racer')">AR VIEW</button>
+                </div>
+            </div>
+
+            <!-- NEXUS SENTINEL -->
+            <div class="drone-card" data-model="sentinel">
+                <h3 class="drone-model">NEXUS SENTINEL</h3>
+                <div class="drone-image">
+                    <div class="drone-visual" style="background: rgba(255, 0, 200, 0.1); border-color: var(--accent);">
+                        <div class="propeller propeller-1" style="border-color: var(--accent);"></div>
+                        <div class="propeller propeller-2" style="border-color: var(--accent);"></div>
+                        <div class="propeller propeller-3" style="border-color: var(--accent);"></div>
+                        <div class="propeller propeller-4" style="border-color: var(--accent);"></div>
+                    </div>
+                </div>
+                <div class="drone-specs">
+                    <div class="spec-item">
+                        <div class="spec-value">2 hours</div>
+                        <div class="spec-label">Flight Time</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-value">10 kg</div>
+                        <div class="spec-label">Payload</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-value">LiDAR</div>
+                        <div class="spec-label">Sensors</div>
+                    </div>
+                    <div class="spec-item">
+                        <div class="spec-value">All Weather</div>
+                        <div class="spec-label">Operation</div>
+                    </div>
+                </div>
+                <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Industrial inspection and security with
+                    advanced sensors</p>
+                <div class="drone-actions">
+                    <button class="btn btn-primary" onclick="openViewer('sentinel')">3D VIEW</button>
+                    <button class="btn btn-secondary" onclick="openAR('sentinel')">AR VIEW</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- AR Experience Button -->
+        <button class="ar-button" onclick="openARExperience()">
+            <span>🚀</span>
+            EXPERIENCE IN AUGMENTED REALITY
+        </button>
+
+        <!-- Comparison Table -->
+        <div class="comparison-section">
+            <h2 class="comparison-title">TECHNICAL COMPARISON</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Model</th>
+                        <th>NEXUS X1</th>
+                        <th>NEXUS RACER</th>
+                        <th>NEXUS SENTINEL</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Max Speed</td>
+                        <td>120 mph</td>
+                        <td>150 mph</td>
+                        <td>60 mph</td>
+                    </tr>
+                    <tr>
+                        <td>Flight Time</td>
+                        <td>45 min</td>
+                        <td>25 min</td>
+                        <td>120 min</td>
+                    </tr>
+                    <tr>
+                        <td>Camera</td>
+                        <td>8K Cinema</td>
+                        <td>240 fps FPV</td>
+                        <td>4K + LiDAR</td>
+                    </tr>
+                    <tr>
+                        <td>Range</td>
+                        <td>15 km</td>
+                        <td>8 km</td>
+                        <td>30 km</td>
+                    </tr>
+                    <tr>
+                        <td>Price</td>
+                        <td>$2,499</td>
+                        <td>$1,799</td>
+                        <td>$4,999</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 3D Viewer Modal -->
+    <div class="viewer-modal" id="viewerModal">
+        <div class="viewer-content">
+            <button class="close-viewer" onclick="closeViewer()">×</button>
+            <h3 style="color: var(--primary); margin-bottom: 1rem;" id="viewerTitle">3D DRONE VIEWER</h3>
+            <div
+                style="height: 400px; background: var(--darker); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--text-secondary);">
+                [3D MODEL VIEWER WILL LOAD HERE]
+                <br>
+                <small>Interactive orbit controls • Zoom in/out • Component inspection</small>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Create floating particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const particleCount = 30;
+
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+
+                const size = Math.random() * 4 + 1;
+                const posX = Math.random() * 100;
+                const duration = Math.random() * 20 + 10;
+                const delay = Math.random() * 20;
+
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${posX}%`;
+                particle.style.animationDuration = `${duration}s`;
+                particle.style.animationDelay = `${delay}s`;
+
+                container.appendChild(particle);
+            }
+        }
+
+        // 3D Viewer Functions
+        function openViewer(model) {
+            const modal = document.getElementById('viewerModal');
+            const title = document.getElementById('viewerTitle');
+
+            const modelNames = {
+                'x1': 'NEXUS X1 - 3D Viewer',
+                'racer': 'NEXUS RACER - 3D Viewer',
+                'sentinel': 'NEXUS SENTINEL - 3D Viewer'
+            };
+
+            title.textContent = modelNames[model];
+            modal.style.display = 'flex';
+        }
+
+        function closeViewer() {
+            document.getElementById('viewerModal').style.display = 'none';
+        }
+
+        // AR Functions
+        function openAR(model) {
+            alert(`🚀 Opening ${model.toUpperCase()} in Augmented Reality...\n\n[AR experience would launch here]`);
+        }
+
+        function openARExperience() {
+            alert(`🌍 LAUNCHING FULL AR SHOWROOM!\n\nPoint your camera at a flat surface to place drones in your environment.`);
+        }
+
+        // Initialize
+        createParticles();
+
+        // Close modal on outside click
+        document.getElementById('viewerModal').addEventListener('click', function (e) {
+            if (e.target === this) closeViewer();
+        });
+
+        // Add scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe drone cards for animation
+        document.querySelectorAll('.drone-card').forEach(card => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(50px)';
+            card.style.transition = 'all 0.6s ease';
+            observer.observe(card);
+        });
+    </script>
+</body>
+
+</html>
